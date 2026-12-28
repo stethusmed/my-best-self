@@ -1,0 +1,93 @@
+:root {
+  color-scheme: light;
+  --fundo: #FFF9F0;
+  --texto: #1F1B3A;
+  --texto-suave: #474364;
+  --cartao: #FFFFFF;
+  --superficie: #F6F0E7;
+  --trilho: #E7E2D9;
+  --borda: #CBC6BD;
+  --contorno: #787397;
+  --primaria: #5B4BDB;
+  --sobre-primaria: #FFFFFF;
+  --primaria-texto: #5B4BDB;
+  --primaria-suave: #E4DFFF;
+  --sobre-primaria-suave: #2700A1;
+  --verde: #14A38B;
+  --verde-texto: #006B5A;
+  --verde-suave: #B7FFEB;
+  --sobre-verde-suave: #00201A;
+  --laranja: #FF8A3D;
+  --laranja-suave: #FFEDE5;
+  --sobre-laranja-suave: #321200;
+  --amarelo: #FFC94A;
+  --amarelo-suave: #FFEFD4;
+  --sobre-amarelo-suave: #402E00;
+  --erro: #BA1A1A;
+  --lumi-antena: #5B4BDB;
+  --titulo: 'Hubot Sans Variable', system-ui, sans-serif;
+  --corpo: 'Commissioner Variable', system-ui, sans-serif;
+  --mono: 'Reddit Mono Variable', ui-monospace, monospace;
+  --raio: 12px;
+  --raio-g: 16px;
+  --rapido: 150ms ease-out;
+  --entrada: 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    color-scheme: dark;
+    --fundo: #15132B;
+    --texto: #F3EFFB;
+    --texto-suave: #C7C3E3;
+    --cartao: #1E1B38;
+    --superficie: #1B1931;
+    --trilho: #46445F;
+    --borda: #46445F;
+    --contorno: #918DAC;
+    --primaria: #5B4BDB;
+    --sobre-primaria: #FFFFFF;
+    --primaria-texto: #A8A0FF;
+    --primaria-suave: #3E28BE;
+    --sobre-primaria-suave: #E4DFFF;
+    --verde: #62DAC0;
+    --verde-texto: #62DAC0;
+    --verde-suave: #005144;
+    --sobre-verde-suave: #B7FFEB;
+    --laranja: #FF8D43;
+    --laranja-suave: #763300;
+    --sobre-laranja-suave: #FFDBC9;
+    --amarelo: #FFC94A;
+    --amarelo-suave: #5B4300;
+    --sobre-amarelo-suave: #FFEFD4;
+    --erro: #FFB4AB;
+    --lumi-antena: #A8A0FF;
+  }
+}
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --fundo: #15132B;
+  --texto: #F3EFFB;
+  --texto-suave: #C7C3E3;
+  --cartao: #1E1B38;
+  --superficie: #1B1931;
+  --trilho: #46445F;
+  --borda: #46445F;
+  --contorno: #918DAC;
+  --primaria: #5B4BDB;
+  --sobre-primaria: #FFFFFF;
+  --primaria-texto: #A8A0FF;
+  --primaria-suave: #3E28BE;
+  --sobre-primaria-suave: #E4DFFF;
+  --verde: #62DAC0;
+  --verde-texto: #62DAC0;
+  --verde-suave: #005144;
+  --sobre-verde-suave: #B7FFEB;
+  --laranja: #FF8D43;
+  --laranja-suave: #763300;
+  --sobre-laranja-suave: #FFDBC9;
+  --amarelo: #FFC94A;
+  --amarelo-suave: #5B4300;
+  --sobre-amarelo-suave: #FFEFD4;
+  --erro: #FFB4AB;
+  --lumi-antena: #A8A0FF;
+}

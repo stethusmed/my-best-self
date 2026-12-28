@@ -4,6 +4,9 @@ interface Indice { valores: Map<string, Map<Dia, number>>; versoes: Map<string, 
 
 const indices = new WeakMap<Base, Indice>()
 
+/** Tira o erro de ponto flutuante das somas: 0,7 + 0,1 precisa alcançar 0,8. */
+export const semRuido = (n: number) => Math.round(n * 1e6) / 1e6
+
 /** Agrupa registros e versões uma vez por base. A base é tratada como imutável depois disso. */
 function indice(base: Base): Indice {
   let i = indices.get(base)
@@ -13,7 +16,7 @@ function indice(base: Base): Indice {
   const somar = (id: string, dia: Dia, valor: number) => {
     let dias = i!.valores.get(id)
     if (!dias) i!.valores.set(id, (dias = new Map()))
-    dias.set(dia, (dias.get(dia) ?? 0) + valor)
+    dias.set(dia, semRuido((dias.get(dia) ?? 0) + valor))
   }
   for (const r of base.registros) {
     somar(r.habitoId, r.data, r.valor)

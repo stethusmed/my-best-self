@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { db } from '../../dados/banco'
-import { somar } from '../../dados/operacoes'
+import { registrarSono, somar } from '../../dados/operacoes'
 import { intervalo } from '../../regras/datas'
 import { criar, duracao, limparBanco, relogio, renderizar } from '../../testes/tela'
 import { TelaHoje } from './TelaHoje'
@@ -171,4 +171,57 @@ it('sugere ajustar um hábito difícil e respeita "manter"', async () => {
   await userEvent.click(await botao('Manter'))
   await waitFor(() => expect(screen.queryByText(/Alongar anda difícil/)).toBeNull())
   expect((await db.config.get('sugestoesAdiadas'))!.valor).toEqual({ [h]: '2027-01-24' })
+})
+
+describe('folhas abertas', () => {
+  const virarODia = () => {
+    vi.setSystemTime(new Date('2026-12-28T08:00:00'))
+    act(() => { document.dispatchEvent(new Event('visibilitychange')) })
+  }
+  it('o "Desfazer" fica dentro da folha e continua depois que ela fecha', async () => {
+    const h = await criar('Alongar', '2026-12-26', duracao(20, 5))
+    await criar('Desenhar', '2026-12-26')
+    await somar(h, '2026-12-26', 5)
+    renderizar(<TelaHoje />)
+    await userEvent.click(await botao('Completar ontem'))
+    const folha = await screen.findByRole('dialog')
+    await userEvent.click(within(folha).getByRole('button', { name: /^Registrar Alongar/ }))
+    await userEvent.click(within(folha).getByRole('button', { name: 'Limpar este dia' }))
+    expect(await within(folha).findByRole('button', { name: 'Desfazer' })).toBeVisible()
+    await userEvent.click(within(folha).getByRole('button', { name: 'Fechar' }))
+    await userEvent.click(await botao('Desfazer'))
+    await waitFor(async () => expect(await registros()).toHaveLength(1))
+  })
+  it('"Registrar a manhã" fecha quando o dia vira, sem levar as escolhas', async () => {
+    relogio('2026-12-27T09:00:00')
+    await criar('Regar as plantas', HOJE, { periodo: 'manhã' })
+    await criar('Abrir a janela', HOJE, { periodo: 'manhã' })
+    renderizar(<TelaHoje />)
+    await userEvent.click(await botao('Registrar a manhã'))
+    await userEvent.click(within(await screen.findByRole('group', { name: 'Regar as plantas' })).getByRole('button', { name: 'Feito' }))
+    virarODia()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(await registros()).toHaveLength(0)
+  })
+  it('a folha de sono também fecha quando o dia vira', async () => {
+    relogio('2026-12-27T09:00:00')
+    await criar('Sono', HOJE, { tipo: 'sono', meta: 420, metaMinima: 360 })
+    renderizar(<TelaHoje />)
+    await userEvent.click(await botao(/^Registrar Sono/))
+    await screen.findByRole('dialog')
+    virarODia()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+  it('um sono registrado por engano pode ser removido', async () => {
+    relogio('2026-12-27T09:00:00')
+    const h = await criar('Sono', HOJE, { tipo: 'sono', meta: 420, metaMinima: 360 })
+    await registrarSono(h, HOJE, '23:00', '07:00')
+    renderizar(<TelaHoje />)
+    await userEvent.click(await botao(/^Registrar Sono/))
+    await userEvent.click(await botao('Limpar este dia'))
+    await waitFor(async () => expect(await registros()).toHaveLength(0))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await userEvent.click(await botao('Desfazer'))
+    await waitFor(async () => expect(await registros()).toMatchObject([{ dormiu: '23:00', acordou: '07:00' }]))
+  })
 })

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { db } from '../../dados/banco'
 import { usarHoje } from '../../estado/usarHoje'
 import { usarSalvar } from '../../estado/usarSalvar'
-import type { BemEstar as Dados } from '../../tipos'
+import type { BemEstar as Dados, Dia } from '../../tipos'
 import { Cartao } from '../../ui/Cartao'
 import { SeletorDia } from './SeletorDia'
 
@@ -16,7 +16,9 @@ export const ESCALAS: [Campo, string, string[]][] = [
 
 export function BemEstar() {
   const hoje = usarHoje()
-  const [dia, setDia] = useState(hoje)
+  // Sem escolha, acompanha o dia atual, mesmo se o app ficar aberto na virada.
+  const [escolhido, setEscolhido] = useState<Dia | null>(null)
+  const dia = escolhido ?? hoje
   const d = useLiveQuery(() => db.bemEstar.get(dia).then((x) => x ?? { dia }), [dia]) as Dados | undefined
   const salvar = usarSalvar()
   const marcar = (campo: Campo, n: number) => salvar(() => db.transaction('rw', db.bemEstar, async () => {
@@ -24,7 +26,7 @@ export function BemEstar() {
     await db.bemEstar.put(antes === n ? resto as Dados : { ...resto, [campo]: n } as Dados)
   }))
   return <>
-    <SeletorDia dia={dia} hoje={hoje} mudar={setDia} />
+    <SeletorDia dia={dia} hoje={hoje} mudar={(d) => setEscolhido(d === hoje ? null : d)} />
     {d && ESCALAS.map(([campo, nome, rotulos]) => (
       <Cartao key={campo} className="pilha">
         <div className="linha entre"><h3>{nome}</h3><span className="pequeno suave">{d[campo] ? rotulos[d[campo] - 1] : 'Sem registro'}</span></div>

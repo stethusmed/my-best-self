@@ -41,10 +41,15 @@ export function concluirTimer(agora: number, confirmados?: number): Promise<{ mi
     await db.timer.delete('atual')
     if (minutos < 1) return { minutos: 0, desfazer: null }
     const dia = diaLocal(new Date(t.inicio))
-    if (t.habitoId) return { minutos, desfazer: await somar(t.habitoId, dia, minutos, 'timer') }
+    // Desfazer devolve o timer, para não perder o tempo medido.
+    const devolver = (apagar: Desfazer): Desfazer => () => db.transaction('rw', TABELAS_TIMER, async () => {
+      await apagar()
+      if (!(await db.timer.get('atual'))) await db.timer.add(t)
+    })
+    if (t.habitoId) return { minutos, desfazer: devolver(await somar(t.habitoId, dia, minutos, 'timer')) }
     const id = crypto.randomUUID()
     await db.focos.add({ id, dia, minutos })
-    return { minutos, desfazer: () => db.focos.delete(id) }
+    return { minutos, desfazer: devolver(() => db.focos.delete(id)) }
   })
 }
 

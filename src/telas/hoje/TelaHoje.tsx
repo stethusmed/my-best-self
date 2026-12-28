@@ -97,7 +97,10 @@ export function TelaHoje() {
   const hoje = usarHoje()
   const dados = usarJogo(hoje)
   const [mudados, setMudados] = useState<Partial<Record<Grupo, boolean>>>({})
-  const [folha, setFolha] = useState<'manha' | 'ontem' | null>(null)
+  // A folha vale só para o dia em que foi aberta: se o dia virar, ela fecha e nada vai para o dia errado.
+  const [folhaAberta, setFolhaAberta] = useState<{ qual: 'manha' | 'ontem'; dia: Dia } | null>(null)
+  const folha = folhaAberta?.dia === hoje ? folhaAberta.qual : null
+  const setFolha = (qual: 'manha' | 'ontem' | null) => setFolhaAberta(qual && { qual, dia: hoje })
   const [verTodosEm, setVerTodosEm] = useState('')
   const [recebidoEm, setRecebidoEm] = useState('')
   // Se a volta já estava cumprida ao abrir, a tela começa normal.
@@ -161,7 +164,7 @@ export function TelaHoje() {
               {lista.map((h) => {
                 const s = situacoes.get(h.id)
                 return (
-                  <div key={h.id} className="pilha">
+                  <div key={`${h.id}-${hoje}`} className="pilha">
                     {s?.exigeHoje && <p className="rotulo destaque">{s.aindaPossivel < s.meta ? `Ainda dá para fazer ${s.aindaPossivel} de ${s.meta}` : 'Hoje conta para fechar a semana'}</p>}
                     <CartaoHabito habito={h} base={base} dia={hoje} semanal={s} hoje />
                   </div>

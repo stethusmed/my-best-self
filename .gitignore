@@ -3,6 +3,7 @@ habitos.json
 CLAUDE.md
 design/
 *.backup.json
+my-best-self-*.json
 *.ics
 
 node_modules/

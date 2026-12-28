@@ -1,3 +1,4 @@
+import { resultadoNoDia } from '../regras/habitos'
 import { db } from './banco'
 import { alternarCheck, criarHabito, editarHabito, lerBase, mudarEstado, registrarNivel, registrarSono, reordenar, somar, type DadosHabito } from './operacoes'
 
@@ -126,4 +127,10 @@ describe('hábitos', () => {
     await reordenar([b, a])
     expect((await lerBase()).habitos.map((h) => h.nome)).toEqual(['B', 'A'])
   })
+})
+it('"Completa" chega à meta mesmo com casas decimais', async () => {
+  const h = await criarHabito(dados({ nome: 'Chá', tipo: 'quantidade', unidade: 'l', meta: 0.21, metaMinima: 0.05 }), '2026-12-27')
+  await somar(h, '2026-12-27', 0.05)
+  await registrarNivel(h, '2026-12-27', 'completa')
+  expect(resultadoNoDia(await lerBase(), h, '2026-12-27')).toBe('completa')
 })

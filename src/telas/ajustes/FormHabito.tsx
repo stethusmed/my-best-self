@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { db } from '../../dados/banco'
 import { criarHabito, editarHabito, lerDados, mudarEstado, type DadosHabito } from '../../dados/operacoes'
 import { usarHoje } from '../../estado/usarHoje'
@@ -40,26 +40,33 @@ function Campos({ id, dados, estado, temRegistros, outros }: Carregado & { id?: 
   const [meta, setMeta] = useState(emTexto(dados.meta / fator))
   const [minima, setMinima] = useState(emTexto(dados.metaMinima / fator))
   const [erro, setErro] = useState('')
+  const gravando = useRef(false)
   const [arquivando, setArquivando] = useState(false)
   const mudar = (m: Partial<DadosHabito>) => setD({ ...d, ...m })
   const totais = outros.filter((h) => h.tipo === 'quantidade' && h.unidade && h.unidade === d.unidade?.trim())
   const sufixo = d.tipo === 'sono' ? ' (horas)' : d.tipo === 'duracao' ? ' (min)' : ''
 
+  const emMetas = (n: number) => (d.tipo === 'sono' ? Math.round(n * 60) : n)
+
   const enviar = async () => {
+    if (gravando.current) return
     const [a, b] = d.tipo === 'check' ? [1, 1] : [lerValor(meta), lerValor(minima)]
     if (a === null || b === null) return setErro('Preencha as metas com números maiores que zero.')
     const pronto: DadosHabito = {
-      ...d, meta: a * fator, metaMinima: b * fator,
+      ...d, meta: emMetas(a), metaMinima: emMetas(b),
       unidade: d.tipo === 'quantidade' ? d.unidade?.trim() || undefined : d.tipo === 'duracao' ? 'min' : undefined,
       incluidoEm: d.tipo === 'quantidade' && totais.some((h) => h.id === d.incluidoEm) ? d.incluidoEm : undefined,
       vezesPorSemana: d.frequencia === 'semanal' ? d.vezesPorSemana : undefined,
     }
+    gravando.current = true
     try {
       if (id) await editarHabito(id, pronto, hoje)
       else await criarHabito(pronto, hoje)
       location.hash = VOLTAR
     } catch (e) {
       setErro(e instanceof Error && e.name === 'Error' ? e.message : 'Não consegui salvar. Tente de novo.')
+    } finally {
+      gravando.current = false
     }
   }
   const trocarEstado = (novo: Estado, texto: string) => salvar(async () => { await mudarEstado(id!, novo, hoje); return () => mudarEstado(id!, estado!, hoje) }, texto)

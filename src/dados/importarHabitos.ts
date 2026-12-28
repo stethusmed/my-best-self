@@ -19,12 +19,13 @@ function converter(x: unknown, n: number): DadosHabito {
   const nome = h.nome.trim()
   for (const [campo, aceitos] of Object.entries(OPCOES))
     if (!(aceitos as readonly unknown[]).includes(h[campo])) throw new Error(`${nome}: o campo "${campo}" não é válido.`)
-  const fator = h.tipo === 'sono' ? 60 : 1
+  // O sono é guardado em minutos inteiros, como os registros.
+  const converterMeta = (n: unknown) => (typeof n !== 'number' ? 0 : h.tipo === 'sono' ? Math.round(n * 60) : Math.round(n * 100) / 100)
   const d = {
     nome, tipo: h.tipo, periodo: h.periodo, frequencia: h.frequencia, situacao: h.situacao,
     unidade: h.tipo === 'duracao' ? 'min' : h.tipo === 'quantidade' && typeof h.unidade === 'string' ? h.unidade.trim() : undefined,
-    meta: typeof h.meta === 'number' ? Math.round(h.meta * fator * 100) / 100 : 0,
-    metaMinima: typeof h.metaMinima === 'number' ? Math.round(h.metaMinima * fator * 100) / 100 : 0,
+    meta: converterMeta(h.meta),
+    metaMinima: converterMeta(h.metaMinima),
     vezesPorSemana: h.frequencia === 'semanal' ? h.vezesPorSemana : undefined,
   } as DadosHabito
   try { validarDados(d) } catch (e) { throw new Error(`${nome}: ${(e as Error).message}`) }

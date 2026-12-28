@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { db } from '../../dados/banco'
 import { compartilharArquivo } from '../../dados/compartilhar'
@@ -94,4 +94,20 @@ it('cria lembretes e gera o arquivo do calendário', async () => {
   expect([nome, mime]).toEqual(['lembretes.ics', 'text/calendar'])
   expect(ics).toContain('BYDAY=MO,TU,WE,TH,FR,SU')
   expect(screen.getByText(/não sabe se o hábito foi feito/)).toBeVisible()
+})
+it('dois toques rápidos em salvar criam um hábito só', async () => {
+  abrir('ajustes/novo')
+  await trocar('Nome', 'Desenhar')
+  const salvar = await botao('Salvar hábito')
+  act(() => { salvar.click(); salvar.click() })
+  await waitFor(() => expect(location.hash).toBe('#ajustes/habitos'))
+  expect(await db.habitos.count()).toBe(1)
+})
+it('a meta de sono vira minutos inteiros', async () => {
+  abrir('ajustes/novo')
+  await trocar('Nome', 'Sono')
+  await userEvent.selectOptions(screen.getByLabelText('Tipo'), 'sono')
+  await trocar('Meta completa (horas)', '6,67')
+  await userEvent.click(await botao('Salvar hábito'))
+  await waitFor(async () => expect(await db.versoesHabito.toArray()).toMatchObject([{ meta: 400 }]))
 })

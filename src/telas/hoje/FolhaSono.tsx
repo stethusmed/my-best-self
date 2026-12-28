@@ -23,7 +23,7 @@ export function CamposSono({ dormiu, acordou, mudar }: { dormiu: string; acordou
   )
 }
 
-export function FolhaSono({ habito, dia, aoFechar }: { habito: Habito; dia: Dia; aoFechar(): void }) {
+export function FolhaSono({ habito, dia, aoLimpar, aoFechar }: { habito: Habito; dia: Dia; aoLimpar?(): Promise<boolean>; aoFechar(): void }) {
   const [[dormiu, acordou], setHoras] = useState(['', ''])
   const [confirmar, setConfirmar] = useState(false)
   const salvar = usarSalvar()
@@ -37,6 +37,7 @@ export function FolhaSono({ habito, dia, aoFechar }: { habito: Habito; dia: Dia;
       <CamposSono dormiu={dormiu} acordou={acordou} mudar={(d, a) => { setHoras([d, a]); setConfirmar(false) }} />
       {confirmar && <p className="erro" role="alert">Foram mesmo {horas(min!)} de sono?</p>}
       <Botao disabled={!min} onClick={gravar}>{confirmar ? 'Sim, salvar' : 'Salvar'}</Botao>
+      {aoLimpar && <Botao variante="texto" onClick={async () => { if (await aoLimpar()) aoFechar() }}>Limpar este dia</Botao>}
     </Folha>
   )
 }

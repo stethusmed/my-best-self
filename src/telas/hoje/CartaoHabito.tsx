@@ -32,6 +32,8 @@ export function CartaoHabito({ habito, base, dia, semanal, hoje = false }: {
   if (!v) return null
   const valor = valorNoDia(base, habito.id, dia)
   const estado = resultado(valor, v)
+  const temRegistro = base.registros.some((r) => r.habitoId === habito.id && r.data === dia)
+  const limpar = () => salvar(() => limparDia(id, dia), registrou('registros do dia removidos'))
   const { nome, id, tipo } = habito
   const registrou = (o: string) => `${nome}: ${o}`
 
@@ -74,7 +76,7 @@ export function CartaoHabito({ habito, base, dia, semanal, hoje = false }: {
         <Icone nome={ehCheck ? ICONES.check : aberto ? 'keyboard_arrow_up' : ICONES[tipo]} />
       </button>
       {estado === 'nada' && !ehCheck && valor > 0 && <Barra valor={valor} maximo={v.meta} rotulo={`Progresso de ${nome}`} />}
-      {aberto && tipo === 'sono' && <FolhaSono habito={habito} dia={dia} aoFechar={() => setAberto(false)} />}
+      {aberto && tipo === 'sono' && <FolhaSono habito={habito} dia={dia} aoLimpar={temRegistro ? limpar : undefined} aoFechar={() => setAberto(false)} />}
       {aberto && tipo !== 'sono' && (
         <div className="habito-painel" id={painel}>
           {estado !== 'completa' && (
@@ -95,8 +97,8 @@ export function CartaoHabito({ habito, base, dia, semanal, hoje = false }: {
             <Botao variante="neutro" type="submit">Somar</Botao>
           </form>
           {erro && <p className="erro" role="alert">{erro}</p>}
-          {base.registros.some((r) => r.habitoId === id && r.data === dia) && (
-            <Botao variante="texto" onClick={() => salvar(() => limparDia(id, dia), registrou('registros do dia removidos'))}>Limpar este dia</Botao>
+          {temRegistro && (
+            <Botao variante="texto" onClick={limpar}>Limpar este dia</Botao>
           )}
         </div>
       )}

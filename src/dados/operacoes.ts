@@ -1,5 +1,5 @@
 import { diaValido, duracaoSono } from '../regras/datas'
-import { valorNoDia, versaoEm } from '../regras/habitos'
+import { semRuido, valorNoDia, versaoEm } from '../regras/habitos'
 import type { Base, Dia, Estado, Habito, Registro, VersaoHabito } from '../tipos'
 import { db } from './banco'
 
@@ -57,7 +57,7 @@ export function registrarNivel(habitoId: string, dia: Dia, nivel: 'minima' | 'co
     const base = await baseDoDia(dia)
     const v = versaoEm(base, habitoId, dia)
     if (!v) throw new Error('Este hábito ainda não tinha sido criado nesse dia.')
-    const falta = (nivel === 'completa' ? v.meta : v.metaMinima) - valorNoDia(base, habitoId, dia)
+    const falta = semRuido((nivel === 'completa' ? v.meta : v.metaMinima) - valorNoDia(base, habitoId, dia))
     return falta > 0 ? apagar(await novoRegistro(habitoId, dia, falta)) : null
   })
 }

@@ -18,6 +18,7 @@ beforeEach(async () => { await db.delete(); await db.open() })
 
 it('converte o sono de horas para minutos', () => {
   expect(ler(arquivo(sono)).novos[0]).toMatchObject({ meta: 420, metaMinima: 390, unidade: undefined })
+  expect(ler(arquivo({ ...sono, meta: 6.67 })).novos[0]).toMatchObject({ meta: 400 })
 })
 it('separa nomes repetidos, sem diferenciar maiúsculas e acentos', () => {
   const r = ler(arquivo(alongar, { ...alongar, nome: ' ALÔNGAR ' }, cha), [{ nome: 'total de cha' }] as never[])

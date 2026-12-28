@@ -64,3 +64,13 @@ describe('leituras', () => {
     await expect(avancarLeitura('l', 101, h, '2026-12-27')).rejects.toThrow('100 páginas')
   })
 })
+it('desfazer a conclusão devolve o timer, sem trocar um que já esteja rodando', async () => {
+  await iniciarTimer(as(27, 10), undefined, 25)
+  await (await concluirTimer(as(27, 10, 50)))!.desfazer!()
+  expect(await db.focos.count()).toBe(0)
+  expect(await db.timer.get('atual')).toMatchObject({ inicio: as(27, 10), alvoMin: 25 })
+  const r = await concluirTimer(as(27, 10, 51))
+  await iniciarTimer(as(27, 11))
+  await r!.desfazer!()
+  expect(await db.timer.get('atual')).toMatchObject({ inicio: as(27, 11) })
+})

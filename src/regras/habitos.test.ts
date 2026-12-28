@@ -1,5 +1,5 @@
 import { baseVazia, comHabito, id, registrar } from '../testes/fabricas'
-import { ativosEm, resultado, valorNoDia, versaoEm } from './habitos'
+import { ativosEm, resultado, resultadoNoDia, valorNoDia, versaoEm } from './habitos'
 
 it('mudar a meta não altera os dias anteriores', () => {
   const b = baseVazia()
@@ -48,4 +48,10 @@ it('pausar hoje não apaga o hábito de ontem', () => {
   expect(nomes('2026-12-09')).toEqual(['Desenhar', 'Nadar'])
   expect(nomes('2026-12-09', 'diaria')).toEqual(['Desenhar'])
   expect(nomes('2026-12-04')).toEqual([])
+})
+it('somas com casas decimais alcançam a meta', () => {
+  const b = baseVazia()
+  comHabito(b, { nome: 'Chá', tipo: 'quantidade' }, { meta: 0.8, metaMinima: 0.5 })
+  registrar(b, 'Chá', '2026-12-27', 0.7); registrar(b, 'Chá', '2026-12-27', 0.1)
+  expect(resultadoNoDia(b, 'Chá', '2026-12-27')).toBe('completa')
 })

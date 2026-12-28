@@ -7,6 +7,7 @@ import { Instalar } from './telas/abertura/Instalar'
 import { TelaAjustes } from './telas/ajustes/TelaAjustes'
 import { TelaHoje } from './telas/hoje/TelaHoje'
 import { ProvedorAviso } from './ui/Aviso'
+import { AvisoAtualizacao } from './ui/AvisoAtualizacao'
 import { Cabecalho } from './ui/Cabecalho'
 import { Navegacao, useRota } from './ui/Navegacao'
 
@@ -30,5 +31,5 @@ function Telas() {
 
 export function App() {
   useEffect(() => { navigator.storage?.persist?.().catch(() => {}) }, [])
-  return <ProvedorAviso><Telas /></ProvedorAviso>
+  return <ProvedorAviso><AvisoAtualizacao /><Telas /></ProvedorAviso>
 }

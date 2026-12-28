@@ -1,3 +1,4 @@
+import { TelaHoje } from './telas/hoje/TelaHoje'
 import { ProvedorAviso } from './ui/Aviso'
 import { Cabecalho } from './ui/Cabecalho'
 import { Navegacao, useRota } from './ui/Navegacao'
@@ -8,7 +9,7 @@ export function App() {
   const [aba] = useRota()
   return (
     <ProvedorAviso>
-      <main key={aba}><Cabecalho titulo={TITULOS[aba]} lumi={aba === 'hoje' ? 'feliz' : undefined} /></main>
+      {aba === 'hoje' ? <TelaHoje /> : <main key={aba}><Cabecalho titulo={TITULOS[aba]} /></main>}
       <Navegacao atual={aba} />
     </ProvedorAviso>
   )

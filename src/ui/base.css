@@ -109,7 +109,7 @@ textarea { min-height: 96px; resize: vertical; }
 main.centro { justify-content: center; min-height: 100dvh; }
 main.centro h1, .centro-topo h1 { font-size: 28px; line-height: 34px; }
 .centro-topo { gap: 6px; padding-bottom: 8px; }
-main > p.pilula { align-self: flex-start; }
+main:not(.centro) > p.pilula { align-self: flex-start; }
 .titulo-cartao { font: 600 17px/22px var(--corpo); font-stretch: normal; }
 a.botao { text-decoration: none; }
 
@@ -212,3 +212,8 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20
 th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--trilho); }
 th { color: var(--texto-suave); font-weight: 600; }
 .calendario h2::first-letter { text-transform: uppercase; }
+/* Em telas muito estreitas, o calendário ocupa a largura toda para cada dia manter 44 px. */
+@media (max-width: 374px) {
+  .calendario { margin-inline: -16px; padding-inline: 4px; border-inline: 0; border-radius: 0; }
+  .mes { column-gap: 0; }
+}

@@ -13,6 +13,7 @@ import { BemEstar, ESCALAS } from './BemEstar'
 import { Diario } from './Diario'
 import { Foco } from './Foco'
 import { Leituras } from './Leituras'
+import { Revisao } from './Revisao'
 import { Semana } from './Semana'
 
 interface Ferramenta { rota: string; nome: string; texto: string; icone: NomeIcone; cor: string; tela: ReactNode }
@@ -22,6 +23,7 @@ const FERRAMENTAS: Ferramenta[] = [
   { rota: 'bem-estar', nome: 'Humor e energia', texto: 'Três toques por dia', icone: 'sentiment_satisfied', cor: 'verde', tela: <BemEstar /> },
   { rota: 'leituras', nome: 'Leituras', texto: 'Livros e páginas lidas', icone: 'menu_book', cor: 'laranja', tela: <Leituras /> },
   { rota: 'semana', nome: 'Semana', texto: 'Planeje os 7 dias', icone: 'date_range', cor: 'indigo', tela: <Semana /> },
+  { rota: 'revisao', nome: 'Revisão', texto: 'Um olhar leve para a semana', icone: 'auto_stories', cor: 'verde', tela: <Revisao /> },
 ]
 
 function ComoEsta() {

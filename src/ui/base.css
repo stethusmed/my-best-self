@@ -211,3 +211,4 @@ section.cartao > .titulo-cartao::first-letter { text-transform: uppercase; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--trilho); }
 th { color: var(--texto-suave); font-weight: 600; }
+.calendario h2::first-letter { text-transform: uppercase; }

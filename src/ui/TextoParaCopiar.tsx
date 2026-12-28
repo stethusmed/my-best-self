@@ -4,7 +4,7 @@ import { Botao } from './Botao'
 import { Icone } from './Icone'
 
 /** Mostra o texto e tenta copiar; se o iPhone recusar, deixa tudo selecionado. */
-export function TextoParaCopiar({ rotulo, texto }: { rotulo: string; texto: string }) {
+export function TextoParaCopiar({ rotulo, texto, botao = 'Copiar' }: { rotulo: string; texto: string; botao?: string }) {
   const campo = useRef<HTMLTextAreaElement>(null)
   const avisar = useAviso()
   const copiar = async () => {
@@ -19,6 +19,6 @@ export function TextoParaCopiar({ rotulo, texto }: { rotulo: string; texto: stri
   }
   return <>
     <textarea ref={campo} className="entrada" readOnly aria-label={rotulo} value={texto} rows={6} />
-    <Botao variante="neutro" onClick={copiar}><Icone nome="content_copy" />Copiar</Botao>
+    <Botao variante="neutro" onClick={copiar}><Icone nome="content_copy" />{botao}</Botao>
   </>
 }

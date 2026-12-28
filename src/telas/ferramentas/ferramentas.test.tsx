@@ -65,7 +65,7 @@ it('bem-estar grava e desmarca com um toque', async () => {
   const humor = within(await screen.findByRole('group', { name: 'Humor' }))
   await userEvent.click(humor.getByRole('button', { name: /^4/ }))
   await waitFor(async () => expect(await db.bemEstar.get(HOJE)).toEqual({ dia: HOJE, humor: 4 }))
-  await userEvent.click(within(screen.getByRole('group', { name: 'Humor' })).getByRole('button', { name: /^4/, pressed: true }))
+  await userEvent.click(await humor.findByRole('button', { name: /^4/, pressed: true }))
   await waitFor(async () => expect((await db.bemEstar.get(HOJE))?.humor).toBeUndefined())
 })
 

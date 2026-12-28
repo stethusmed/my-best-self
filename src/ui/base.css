@@ -135,3 +135,35 @@ legend { padding: 0; margin-bottom: 4px; }
 .dias-semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .dias-semana button { min-height: 44px; border-radius: var(--raio); border: 1px solid var(--borda); background: var(--superficie); font-weight: 600; }
 .dias-semana button[aria-pressed='true'] { background: var(--primaria); color: var(--sobre-primaria); border-color: var(--primaria); }
+
+/* Trilha */
+.numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 0 0; }
+.numeros div { display: flex; flex-direction: column-reverse; align-items: center; padding: 8px 2px; border-radius: var(--raio); background: var(--superficie); }
+.numeros dt { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--texto-suave); }
+.numeros dd { margin: 0; font: 600 16px/24px var(--mono); font-variant-numeric: tabular-nums; }
+.caminho { position: relative; display: flex; flex-direction: column; gap: 12px; }
+.caminho::before { content: ''; position: absolute; left: 15px; top: 20px; bottom: 20px; width: 2px; background: var(--borda); }
+.marco { position: relative; display: flex; align-items: center; gap: 8px; }
+.marco-no { z-index: 1; flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--trilho); color: var(--texto); }
+.marco-atual .marco-no { background: var(--primaria); color: var(--sobre-primaria); }
+.marco-concluido .marco-no { background: var(--verde-texto); color: var(--cartao); }
+.marco-corpo { flex: 1; min-width: 0; padding: 12px; border-radius: var(--raio-g); background: var(--superficie); border: 1px solid var(--borda); }
+.marco-atual .marco-corpo { background: var(--cartao); border: 2px solid var(--primaria-texto); }
+.marco-concluido .marco-corpo { background: var(--verde-suave); color: var(--sobre-verde-suave); border-color: transparent; }
+.pedras { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+.pedra { aspect-ratio: 1; max-width: 40px; border-radius: 45% 55% 50% 50%; display: grid; place-items: center; border: 2px dashed var(--contorno); }
+.pedra-meta { background: var(--amarelo); color: #402E00; border: 0; }
+.pedra-volta { background: var(--laranja-suave); color: var(--sobre-laranja-suave); border: 2px solid var(--laranja); }
+.conquistas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.conquistas li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 12px 6px; border-radius: var(--raio-g); border: 1px solid var(--borda); font-size: 12px; line-height: 16px; color: var(--texto-suave); }
+.conquistas .ganha { background: var(--cartao); color: var(--texto); }
+.conquistas strong { font-size: 14px; line-height: 18px; }
+.medalha { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--superficie); }
+.ganha .medalha { background: var(--amarelo-suave); color: var(--sobre-amarelo-suave); }
+summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--primaria-texto); cursor: pointer; }
+.comemoracao-area { position: fixed; inset: calc(env(safe-area-inset-top) + 8px) 0 auto; padding: 0 16px; display: flex; justify-content: center; pointer-events: none; z-index: 7; }
+.comemoracao { pointer-events: auto; position: relative; width: 100%; max-width: 528px; max-height: 60dvh; overflow: visible; display: flex; align-items: center; gap: 12px; padding: 12px 4px 12px 12px; border-radius: 20px; background: var(--amarelo-suave); color: var(--sobre-amarelo-suave); border: 2px solid var(--amarelo); animation: descer var(--entrada); }
+@keyframes descer { from { transform: translateY(-40px); opacity: 0; } }
+.faisca { position: absolute; left: 44px; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--amarelo); opacity: 0; animation: faisca 900ms ease-out; }
+.faisca:nth-of-type(odd) { background: var(--laranja); }
+@keyframes faisca { from { opacity: 1; transform: rotate(var(--angulo)) translateX(20px); } to { opacity: 0; transform: rotate(var(--angulo)) translateX(90px) scale(0.3); } }

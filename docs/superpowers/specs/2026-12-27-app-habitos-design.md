@@ -194,7 +194,7 @@ Criar, editar, reordenar, pausar e arquivar hábitos; percentual da meta; backup
 
 ## 8. Identidade visual
 
-- O app se chama **Vagalume** e o mascote é **Lumi**, um vagalume. Telas e tokens vieram do Stitch e ficam em `design/`, fora do git. Valem para cor, tipografia, forma e disposição; as regras deste documento prevalecem.
+- O app se chama **My best self**; "Vagalume", nas telas do Stitch, era só um nome provisório. A logo é do usuário e gera os ícones do app. O mascote é **Lumi**, um vagalume. Telas e tokens vieram do Stitch e ficam em `design/`, fora do git. Valem para cor, tipografia, forma e disposição; as regras deste documento prevalecem.
 - Diferenças em relação às telas do Stitch:
   - Trilha: os cartões do caminho são marcos de 7 passos, não níveis. O nível aparece no topo.
   - Desafios: 20 XP cada, com os alvos da seção 5.

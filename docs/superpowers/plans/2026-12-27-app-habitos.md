@@ -1,4 +1,4 @@
-# Vagalume Implementation Plan
+# My best self Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -64,7 +64,7 @@ useAviso(): (texto:string, acao?:{rotulo:string; executar():void}) => void   // 
 Cabecalho(p:{titulo:string; detalhe?:string; lado?:ReactNode; lumi?:HumorLumi})  // inclui o botão claro/escuro
 ```
 
-- [ ] **Step 1:** Criar o projeto na pasta atual, sem tocar nos arquivos existentes. Scripts: `dev`, `build` (`tsc --noEmit && vite build`), `test` (`vitest run`). `base: '/vagalume/'`. No Vitest: `environment: 'jsdom'` e `TZ=America/Recife`.
+- [ ] **Step 1:** Criar o projeto na pasta atual, sem tocar nos arquivos existentes. Scripts: `dev`, `build` (`tsc --noEmit && vite build`), `test` (`vitest run`). `base: '/my-best-self/'`. No Vitest: `environment: 'jsdom'` e `TZ=America/Recife`.
 - [ ] **Step 2: Teste que falha**
 ```tsx
 it('troca de aba pela navegação', async () => {
@@ -179,7 +179,7 @@ it.each([
 
 **Interfaces:**
 - Produces, em `tipos.ts`: `Timer`, `EntradaDiario {dia,texto}`, `BemEstar {dia,humor?,energia?,qualidadeSono?}`, `Livro {id,titulo,autor?,paginas,paginaAtual,estado:'quero'|'lendo'|'lido',habitoId?}`, `ItemPlano {id,dia,texto,habitoId?,feito}`, `Revisao {semana,funcionou,travou,ajustar}`, `Conquista {id,dia}`, `PlanoVolta {dia,habitoIds}`, `Lembrete {id,texto,hora,diasSemana:number[]}`, `Foco {id,dia,minutos}`, `Config {chave,valor}`
-- Produces, em `banco.ts`: `db`, Dexie de nome `vagalume-habitos`, versão 1, com as tabelas da seção 4 da spec.
+- Produces, em `banco.ts`: `db`, Dexie de nome `my-best-self`, versão 1, com as tabelas da seção 4 da spec.
 - Produces, em `operacoes.ts`:
 ```ts
 type Desfazer = () => Promise<void>
@@ -214,7 +214,7 @@ usarJogo():{base:Base; jogo:Jogo}|undefined
 ```ts
 lerArquivoHabitos(texto:string, existentes:Habito[]):{ok:true; novos:HabitoImportado[]; repetidos:string[]; possiveisInclusoes:[number,number][]}|{ok:false; erro:string}
 gravarHabitos(novos:HabitoImportado[], inclusoes:[number,number][], hoje:Dia):Promise<void>   // [parte, total], índices em novos
-interface Backup { app:'vagalume'; esquema:1; exportadoEm:string; dados:Record<string,unknown[]> }
+interface Backup { app:'my-best-self'; esquema:1; exportadoEm:string; dados:Record<string,unknown[]> }
 montarBackup(agora:Date):Promise<string>
 validarBackup(texto:string):{ok:true; backup:Backup; resumo:{habitos:number; registros:number; de?:Dia; ate?:Dia}}|{ok:false; erro:string}
 restaurarBackup(b:Backup):Promise<void>
@@ -280,14 +280,14 @@ for (const t of ['', 'abc', '0', '-3', '1,2,3']) expect(lerValor(t)).toBeNull()
 
 ### Task 8: PWA e primeira publicação
 
-**Files:** Create `public/lumi.svg`, `pwa-assets.config.ts`, `src/ui/AvisoAtualizacao.tsx`, `.github/workflows/publicar.yml`, `README.md`; Modify `vite.config.ts`, `index.html`
+**Files:** Create `public/logo.png` (cópia de `design/logo.png`), `pwa-assets.config.ts`, `src/ui/AvisoAtualizacao.tsx`, `.github/workflows/publicar.yml`, `README.md`; Modify `vite.config.ts`, `index.html`
 
-- [ ] **Step 1:** Configurar `VitePWA`: `registerType: 'prompt'`, nome "Vagalume", `lang: 'pt-BR'`, `display: 'standalone'`, `start_url` e `scope` `/vagalume/`, cores `#FFF9F0`, precache de `js,css,html,svg,png,woff2`. Gerar ícones 180, 192, 512 e maskable. `AvisoAtualizacao` usa `useRegisterSW` e só recarrega no toque.
+- [ ] **Step 1:** Configurar `VitePWA`: `registerType: 'prompt'`, nome "My best self", `lang: 'pt-BR'`, `display: 'standalone'`, `start_url` e `scope` `/my-best-self/`, cores `#FFF9F0`, precache de `js,css,html,svg,png,woff2`. Gerar ícones 180, 192, 512 e maskable a partir da logo, sem transparência e com margem segura no maskable. `AvisoAtualizacao` usa `useRegisterSW` e só recarrega no toque.
 - [ ] **Step 2:** Workflow em push para `main`: `npm ci`, `npm test`, `npm run build`, publicação no Pages com permissões mínimas (`contents: read`, `pages: write`, `id-token: write`).
 - [ ] **Step 3: Verificar offline.** `npm run build && npm run preview`; no Playwright, abrir, esperar o service worker, ficar offline, recarregar. Esperado: a tela Hoje aparece e um registro feito offline continua lá após recarregar.
 - [ ] **Step 4: Verificar privacidade.** `git ls-files` não lista `habitos.json`, `CLAUDE.md` nem `design/`. Comparar os nomes de `habitos.json` com os arquivos versionados e o histórico, imprimindo só a contagem. Esperado: 0.
 - [ ] **Step 5:** Commit `feat: PWA offline e publicação automática`.
-- [ ] **Step 6: Pedir autorização ao usuário** para criar o repositório público `vagalume` e publicar. Só depois: `gh repo create vagalume --public --source . --push`, ativar o Pages por Actions e conferir que o endereço responde 200.
+- [ ] **Step 6: Pedir autorização ao usuário** para criar o repositório público `my-best-self` e publicar. Só depois: `gh repo create my-best-self --public --source . --push`, ativar o Pages por Actions e conferir que o endereço responde 200.
 - [ ] **Step 7: Teste no iPhone, feito pelo usuário:** instalar; importar hábitos; fechar e reabrir; modo avião; compartilhar um backup em Arquivos e restaurá-lo. Corrigir o que falhar antes de seguir.
 
 ### Task 9: Hábitos, lembretes e ajustes

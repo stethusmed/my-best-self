@@ -13,3 +13,6 @@ window.scrollTo = () => {}
 if (!window.matchMedia) {
   window.matchMedia = ((media: string) => ({ matches: false, media, addEventListener() {}, removeEventListener() {} })) as never
 }
+
+// O Recharts mede a área do gráfico, e o jsdom não tem ResizeObserver.
+window.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as never

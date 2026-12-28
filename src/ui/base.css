@@ -188,3 +188,26 @@ summary { min-height: 44px; display: flex; align-items: center; font-weight: 600
 .dia-atual .titulo-cartao { display: flex; justify-content: space-between; align-items: center; }
 section.cartao > .titulo-cartao::first-letter { text-transform: uppercase; }
 .opcao { overflow-wrap: anywhere; }
+
+/* Histórico */
+.calendario { padding-inline: 8px; }
+.calendario > p { padding-inline: 8px; }
+.mes { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 2px; text-align: center; }
+.casa { min-height: 44px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 500 14px/18px var(--mono); font-variant-numeric: tabular-nums; }
+.casa-meta { background: var(--verde-suave); color: var(--sobre-verde-suave); }
+.casa-volta { background: var(--laranja-suave); color: var(--sobre-laranja-suave); box-shadow: inset 0 0 0 2px var(--laranja); }
+.casa-protegido { background: var(--primaria-suave); color: var(--sobre-primaria-suave); }
+.casa-parcial { background: var(--amarelo-suave); color: var(--sobre-amarelo-suave); }
+.casa-vazio { background: var(--superficie); }
+.casa[aria-current] { outline: 2px solid var(--primaria-texto); outline-offset: -1px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; line-height: 16px; font-weight: 600; padding-inline: 8px; }
+.legenda li { display: flex; align-items: center; gap: 6px; }
+.legenda .casa { min-height: 22px; width: 22px; border-radius: 7px; }
+.legenda i { width: 10px; height: 10px; border-radius: 50%; }
+.constancia .barra { margin-top: 4px; }
+.grafico { height: 180px; font-family: var(--corpo); }
+.grafico :focus { outline: none; }
+.rolavel { max-height: 260px; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--trilho); }
+th { color: var(--texto-suave); font-weight: 600; }

@@ -25,6 +25,8 @@
   --sobre-amarelo-suave: #402E00;
   --erro: #BA1A1A;
   --lumi-antena: #5B4BDB;
+  --grafico-1: #5B4BDB;
+  --grafico-2: #C2570C;
   --titulo: 'Hubot Sans Variable', system-ui, sans-serif;
   --corpo: 'Commissioner Variable', system-ui, sans-serif;
   --mono: 'Reddit Mono Variable', ui-monospace, monospace;
@@ -61,6 +63,8 @@
     --sobre-amarelo-suave: #FFEFD4;
     --erro: #FFB4AB;
     --lumi-antena: #A8A0FF;
+  --grafico-1: #8F84F5;
+  --grafico-2: #D9702A;
   }
 }
 :root[data-tema='escuro'] {
@@ -90,4 +94,6 @@
   --sobre-amarelo-suave: #FFEFD4;
   --erro: #FFB4AB;
   --lumi-antena: #A8A0FF;
+  --grafico-1: #8F84F5;
+  --grafico-2: #D9702A;
 }

@@ -1,16 +1,34 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect } from 'react'
+import { db, gravarConfig, lerConfig } from './dados/banco'
+import { Comecar } from './telas/abertura/Comecar'
+import { ehIphone, modoInstalado } from './telas/abertura/instalado'
+import { Instalar } from './telas/abertura/Instalar'
+import { TelaAjustes } from './telas/ajustes/TelaAjustes'
 import { TelaHoje } from './telas/hoje/TelaHoje'
 import { ProvedorAviso } from './ui/Aviso'
 import { Cabecalho } from './ui/Cabecalho'
 import { Navegacao, useRota } from './ui/Navegacao'
 
-const TITULOS = { hoje: 'Hoje', trilha: 'Trilha', historico: 'Histórico', ferramentas: 'Ferramentas', ajustes: 'Ajustes' }
+function Telas() {
+  const [aba] = useRota()
+  const estado = useLiveQuery(async () => ({
+    habitos: await db.habitos.count(), comecou: await lerConfig<boolean>('comecou'), mesmoAssim: await lerConfig<boolean>('usarMesmoAssim'),
+  }))
+  if (!estado) return <main aria-busy="true" />
+  if (ehIphone() && !modoInstalado() && !estado.mesmoAssim) return <Instalar aoContinuar={() => gravarConfig('usarMesmoAssim', true)} />
+  if (!estado.habitos && !estado.comecou) return <Comecar aoCriar={async () => { await gravarConfig('comecou', true); location.hash = 'ajustes/novo' }} />
+  return <>
+    {aba === 'hoje' && <TelaHoje />}
+    {aba === 'trilha' && <main><Cabecalho titulo="Trilha" /></main>}
+    {aba === 'historico' && <main><Cabecalho titulo="Histórico" /></main>}
+    {aba === 'ferramentas' && <main><Cabecalho titulo="Ferramentas" /></main>}
+    {aba === 'ajustes' && <TelaAjustes />}
+    <Navegacao atual={aba} />
+  </>
+}
 
 export function App() {
-  const [aba] = useRota()
-  return (
-    <ProvedorAviso>
-      {aba === 'hoje' ? <TelaHoje /> : <main key={aba}><Cabecalho titulo={TITULOS[aba]} /></main>}
-      <Navegacao atual={aba} />
-    </ProvedorAviso>
-  )
+  useEffect(() => { navigator.storage?.persist?.().catch(() => {}) }, [])
+  return <ProvedorAviso><Telas /></ProvedorAviso>
 }

@@ -7,7 +7,7 @@ import { usarJogo } from '../../estado/usarJogo'
 import { usarSalvar } from '../../estado/usarSalvar'
 import { sugestoesDeAjuste } from '../../regras/constancia'
 import { somarDias } from '../../regras/datas'
-import { ativosEm, resultadoNoDia } from '../../regras/habitos'
+import { ativosEm, primeiroUso, resultadoNoDia } from '../../regras/habitos'
 import type { Jogo } from '../../regras/jogo'
 import { situacaoSemanal } from '../../regras/semanais'
 import { diasSemRegistro } from '../../regras/volta'
@@ -18,6 +18,7 @@ import { Cabecalho } from '../../ui/Cabecalho'
 import { Cartao } from '../../ui/Cartao'
 import { Icone, type NomeIcone } from '../../ui/Icone'
 import type { HumorLumi } from '../../ui/Lumi'
+import { AvisoBackup } from './AvisoBackup'
 import { BoasVindas } from './BoasVindas'
 import { CartaoHabito } from './CartaoHabito'
 import { DiaDaVolta } from './DiaDaVolta'
@@ -142,6 +143,7 @@ export function TelaHoje() {
           </section>
         )
       })}
+      <AvisoBackup hoje={hoje} inicio={primeiroUso(base)} />
       <SugestaoAjuste base={base} hoje={hoje} />
       {avisoOntem}
       {folha === 'manha' && (

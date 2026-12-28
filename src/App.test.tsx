@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from './App'
+import { criar, limparBanco } from './testes/tela'
 import { Lumi, type HumorLumi } from './ui/Lumi'
 
-beforeEach(() => { location.hash = '' })
+beforeEach(async () => { location.hash = ''; await limparBanco(); await criar('Alongar', '2026-12-27') })
 
 it('troca de aba pela navegação', async () => {
   render(<App />)

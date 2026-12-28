@@ -2,9 +2,9 @@ import type { Dia, Habito } from '../tipos'
 import { db } from './banco'
 import { criarHabito, editarHabito, validarDados, type DadosHabito } from './operacoes'
 
-type Leitura =
-  | { ok: true; novos: DadosHabito[]; repetidos: string[]; possiveisInclusoes: [number, number][] }
-  | { ok: false; erro: string }
+/** `possiveisInclusoes`: pares [parte, total], com índices em `novos`. */
+export interface LeituraHabitos { ok: true; novos: DadosHabito[]; repetidos: string[]; possiveisInclusoes: [number, number][] }
+type Leitura = LeituraHabitos | { ok: false; erro: string }
 
 const chaveNome = (s: string) => s.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ')
 

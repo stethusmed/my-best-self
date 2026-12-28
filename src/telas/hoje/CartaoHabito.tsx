@@ -1,4 +1,7 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useId, useState } from 'react'
+import { db } from '../../dados/banco'
+import { iniciarTimer } from '../../dados/ferramentas'
 import { alternarCheck, limparDia, registrarNivel, somar } from '../../dados/operacoes'
 import { usarSalvar } from '../../estado/usarSalvar'
 import { resultado, valorNoDia, versaoEm } from '../../regras/habitos'
@@ -16,14 +19,15 @@ function Marca({ estado }: { estado: 'nada' | 'minima' | 'completa' }) {
   return <span className={`marca marca-${estado}`}>{estado !== 'nada' && <Icone nome="check" tamanho={16} />}</span>
 }
 
-export function CartaoHabito({ habito, base, dia, semanal, extra }: {
-  habito: Habito; base: Base; dia: Dia; semanal?: SituacaoSemanal; extra?: ReactNode
+export function CartaoHabito({ habito, base, dia, semanal, hoje = false }: {
+  habito: Habito; base: Base; dia: Dia; semanal?: SituacaoSemanal; hoje?: boolean
 }) {
   const [aberto, setAberto] = useState(false)
   const [texto, setTexto] = useState('')
   const [erro, setErro] = useState('')
   const salvar = usarSalvar()
   const painel = useId()
+  const timer = useLiveQuery(() => db.timer.get('atual'))
   const v = versaoEm(base, habito.id, dia)
   if (!v) return null
   const valor = valorNoDia(base, habito.id, dia)
@@ -45,6 +49,11 @@ export function CartaoHabito({ habito, base, dia, semanal, extra }: {
     if (n === null) return setErro('Digite um número maior que zero.')
     setErro('')
     somarValor(n)
+  }
+
+  const falta = Math.ceil(valor < v.meta ? v.meta - valor : v.meta)
+  const abrirTimer = async () => {
+    if (timer || await salvar(() => iniciarTimer(Date.now(), id, falta))) location.hash = 'ferramentas/foco'
   }
 
   const verbo = ehCheck ? (estado === 'nada' ? 'Concluir' : 'Desmarcar') : 'Registrar'
@@ -78,7 +87,7 @@ export function CartaoHabito({ habito, base, dia, semanal, extra }: {
             {somasRapidas(tipo, habito.unidade, v.meta).map((n) => (
               <Botao key={n} variante="neutro" className="mono" aria-label={`Somar ${formatarValor(habito, n)}`} onClick={() => somarValor(n)}>+{numero(n)}</Botao>
             ))}
-            {extra}
+            {hoje && tipo === 'duracao' && <Botao variante="neutro" className="mono" aria-label={timer ? 'Ver timer em andamento' : `Iniciar timer de ${falta} min`} onClick={abrirTimer}><Icone nome="timer" tamanho={20} />{timer ? 'Ver' : falta}</Botao>}
           </div>
           <form className="linha" noValidate onSubmit={(e) => { e.preventDefault(); exato() }}>
             <input className="entrada cresce" inputMode="decimal" autoComplete="off" placeholder="Outro valor"

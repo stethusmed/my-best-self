@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState } from 'react'
-import { gravarConfig, lerConfig } from '../../dados/banco'
+import { db, gravarConfig, lerConfig } from '../../dados/banco'
 import { mudarEstado } from '../../dados/operacoes'
 import { usarHoje } from '../../estado/usarHoje'
 import { usarJogo } from '../../estado/usarJogo'
@@ -18,6 +18,7 @@ import { Cabecalho } from '../../ui/Cabecalho'
 import { Cartao } from '../../ui/Cartao'
 import { Icone, type NomeIcone } from '../../ui/Icone'
 import type { HumorLumi } from '../../ui/Lumi'
+import { ItemPlanejado, planoFeito } from '../ferramentas/ItemPlanejado'
 import { AvisoBackup } from './AvisoBackup'
 import { BoasVindas } from './BoasVindas'
 import { CartaoHabito } from './CartaoHabito'
@@ -66,6 +67,32 @@ function SugestaoAjuste({ base, hoje }: { base: Base; hoje: Dia }) {
   )
 }
 
+function TimerAtivo({ base }: { base: Base }) {
+  const t = useLiveQuery(() => db.timer.get('atual'))
+  if (!t) return null
+  return (
+    <a className="cartao linha item-link" href="#ferramentas/foco">
+      <Icone nome="timer" /><span className="cresce"><strong>{base.habitos.find((h) => h.id === t.habitoId)?.nome ?? 'Foco livre'}</strong><span className="pequeno suave">{t.pausadoEm ? 'Timer em pausa' : 'Timer em andamento'}</span></span><Icone nome="chevron_right" />
+    </a>
+  )
+}
+
+function Planejado({ base, hoje }: { base: Base; hoje: Dia }) {
+  const itens = useLiveQuery(() => db.planos.where({ dia: hoje }).toArray(), [hoje])
+  const [aberto, setAberto] = useState(false)
+  if (!itens?.length) return null
+  return (
+    <section className="grupo">
+      <button type="button" className={`grupo-topo ${aberto ? 'aberto' : ''}`} aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
+        <Icone nome="date_range" /><span className="cresce">Planejado para hoje</span>
+        <span className="mono">{itens.filter((p) => planoFeito(p, base)).length} de {itens.length}</span>
+        <Icone nome={aberto ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} />
+      </button>
+      {aberto && <Cartao>{itens.map((p) => <ItemPlanejado key={p.id} p={p} base={base} />)}</Cartao>}
+    </section>
+  )
+}
+
 export function TelaHoje() {
   const hoje = usarHoje()
   const dados = usarJogo(hoje)
@@ -111,6 +138,7 @@ export function TelaHoje() {
           <Barra valor={cumpridos} maximo={necessarios} rotulo="Meta do dia" cor="verde" />
         </Cartao>
       )}
+      <TimerAtivo base={base} />
       {!ativos.length && (
         <Cartao className="centro"><p>Nenhum hábito ativo hoje.</p><a className="botao botao-primario" href="#ajustes">Escolher hábitos</a></Cartao>
       )}
@@ -135,7 +163,7 @@ export function TelaHoje() {
                 return (
                   <div key={h.id} className="pilha">
                     {s?.exigeHoje && <p className="rotulo destaque">{s.aindaPossivel < s.meta ? `Ainda dá para fazer ${s.aindaPossivel} de ${s.meta}` : 'Hoje conta para fechar a semana'}</p>}
-                    <CartaoHabito habito={h} base={base} dia={hoje} semanal={s} />
+                    <CartaoHabito habito={h} base={base} dia={hoje} semanal={s} hoje />
                   </div>
                 )
               })}
@@ -143,6 +171,7 @@ export function TelaHoje() {
           </section>
         )
       })}
+      <Planejado base={base} hoje={hoje} />
       <AvisoBackup hoje={hoje} inicio={primeiroUso(base)} />
       <SugestaoAjuste base={base} hoje={hoje} />
       {avisoOntem}

@@ -12,6 +12,7 @@ import { Cartao } from '../../ui/Cartao'
 import { Icone } from '../../ui/Icone'
 import { useRota } from '../../ui/Navegacao'
 import { SeletorArquivo } from '../../ui/SeletorArquivo'
+import { Voltar } from '../../ui/Voltar'
 import { plural, PreviaHabitos } from '../abertura/PreviaHabitos'
 import { FormHabito } from './FormHabito'
 import { ListaHabitos } from './ListaHabitos'
@@ -20,10 +21,6 @@ import { SecaoBackup } from './SecaoBackup'
 import { SecaoLembretes } from './SecaoLembretes'
 
 const PERCENTUAIS = Array.from({ length: 19 }, (_, i) => 10 + i * 5)
-
-export function Voltar({ para, nome }: { para: string; nome: string }) {
-  return <a className="voltar" href={para}><Icone nome="chevron_left" />{nome}</a>
-}
 
 function SecaoHabitos() {
   const hoje = usarHoje()

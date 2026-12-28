@@ -6,6 +6,7 @@ import { Comecar } from './telas/abertura/Comecar'
 import { ehIphone, modoInstalado } from './telas/abertura/instalado'
 import { Instalar } from './telas/abertura/Instalar'
 import { TelaAjustes } from './telas/ajustes/TelaAjustes'
+import { TelaFerramentas } from './telas/ferramentas/TelaFerramentas'
 import { TelaHoje } from './telas/hoje/TelaHoje'
 import { TelaTrilha } from './telas/trilha/TelaTrilha'
 import { ProvedorAviso } from './ui/Aviso'
@@ -25,7 +26,7 @@ function Telas() {
     {aba === 'hoje' && <TelaHoje />}
     {aba === 'trilha' && <TelaTrilha />}
     {aba === 'historico' && <main><Cabecalho titulo="Histórico" /></main>}
-    {aba === 'ferramentas' && <main><Cabecalho titulo="Ferramentas" /></main>}
+    {aba === 'ferramentas' && <TelaFerramentas />}
     {aba === 'ajustes' && <TelaAjustes />}
     <Acompanhar />
     <Navegacao atual={aba} />

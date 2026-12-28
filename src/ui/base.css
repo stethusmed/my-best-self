@@ -167,3 +167,24 @@ summary { min-height: 44px; display: flex; align-items: center; font-weight: 600
 .faisca { position: absolute; left: 44px; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--amarelo); opacity: 0; animation: faisca 900ms ease-out; }
 .faisca:nth-of-type(odd) { background: var(--laranja); }
 @keyframes faisca { from { opacity: 1; transform: rotate(var(--angulo)) translateX(20px); } to { opacity: 0; transform: rotate(var(--angulo)) translateX(90px) scale(0.3); } }
+
+/* Ferramentas */
+.ferramentas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ferramentas a { display: flex; flex-direction: column; gap: 4px; color: inherit; text-decoration: none; padding: 16px; }
+.ficha { width: 44px; height: 44px; border-radius: var(--raio); display: grid; place-items: center; margin-bottom: 8px; }
+.ficha-indigo { background: var(--primaria-suave); color: var(--sobre-primaria-suave); }
+.ficha-amarelo { background: var(--amarelo-suave); color: var(--sobre-amarelo-suave); }
+.ficha-verde { background: var(--verde-suave); color: var(--sobre-verde-suave); }
+.ficha-laranja { background: var(--laranja-suave); color: var(--sobre-laranja-suave); }
+.numeros.tres { grid-template-columns: repeat(3, 1fr); }
+.numeros.tres dd { font: 600 15px/22px var(--corpo); }
+.largo { width: 100%; text-align: left; }
+.linha.largo { align-items: stretch; }
+.linha.fim { align-items: flex-end; }
+.foco { gap: 10px; padding-block: 20px; }
+.foco-tempo { font: 600 56px/64px var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+.diario { min-height: 45dvh; line-height: 26px; }
+.dia-atual { border-color: var(--primaria-texto); }
+.dia-atual .titulo-cartao { display: flex; justify-content: space-between; align-items: center; }
+section.cartao > .titulo-cartao::first-letter { text-transform: uppercase; }
+.opcao { overflow-wrap: anywhere; }

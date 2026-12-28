@@ -56,3 +56,17 @@ export interface Base {
   percentuais: PercentualMeta[]
   desafios: DesafioSemana[]
 }
+
+export interface Timer { id: 'atual'; habitoId?: string; inicio: number; pausadoEm?: number; pausasMs: number; alvoMin?: number }
+export interface Foco { id: string; dia: Dia; minutos: number }
+export interface EntradaDiario { dia: Dia; texto: string }
+/** Escalas de 1 a 5. */
+export interface BemEstar { dia: Dia; humor?: number; energia?: number; qualidadeSono?: number }
+export interface Livro { id: string; titulo: string; autor?: string; paginas: number; paginaAtual: number; estado: 'quero' | 'lendo' | 'lido'; habitoId?: string }
+export interface ItemPlano { id: string; dia: Dia; texto: string; habitoId?: string; feito: boolean }
+export interface Revisao { semana: Dia; funcionou: string; travou: string; ajustar: string }
+export interface Conquista { id: string; dia: Dia }
+export interface PlanoVolta { dia: Dia; habitoIds: string[] }
+/** `diasSemana`: 0 = segunda, 6 = domingo. */
+export interface Lembrete { id: string; texto: string; hora: string; diasSemana: number[] }
+export interface Config { chave: string; valor: unknown }

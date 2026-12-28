@@ -1,6 +1,6 @@
 # App de hábitos: design
 
-Data: 2026-12-27. Estado: aguardando aprovação.
+Data: 2026-12-27. Estado: aprovado.
 Todos os exemplos usam hábitos fictícios. Itens marcados com **[proposta]** foram definidos por quem escreveu o documento e podem ser corrigidos.
 
 ## 1. Intenção
@@ -46,6 +46,7 @@ Três camadas: **banco** (Dexie), **regras** (funções puras, sem banco nem rel
 | `versoesHabito` | a partir de qual data valem: meta, mínima, frequência, vezes por semana, estado (ativo, pausado, arquivado) |
 | `registros` | hábito, data, valor, origem (manual ou timer), criado em; no sono, também hora de dormir e de acordar |
 | `timer` | no máximo um: hábito, início, pausas, alvo |
+| `focos` | sessões de foco livre: dia e minutos |
 | `diario`, `bemEstar` | um por dia; bem-estar tem humor, energia e qualidade do sono, de 1 a 5 |
 | `livros` | título, autor, páginas, página atual, estado, hábito ligado |
 | `planos` | itens da semana: dia, texto, hábito opcional, feito |
@@ -117,7 +118,7 @@ Exemplo sem proteções: ofensiva 5, falha (pausa em 5), 3 hábitos no dia segui
 - Ofensiva em semanas: cada semana cumprida soma 1. Uma semana perdida pausa; cumprir a seguinte continua de onde parou; duas perdidas seguidas recomeçam **[proposta]**. Semana em que o hábito não esteve ativo todos os dias soma se for cumprida e, se não for, é neutra. Semanas neutras são puladas.
 
 ### Desafios
-- Três por semana, criados na primeira abertura da semana e gravados. Saem dos 3 hábitos com menor constância nos últimos 28 dias, entre os que têm ao menos 7 dias de histórico.
+- Três por semana, criados na primeira abertura da semana e gravados. Saem dos 3 hábitos com menor constância nos últimos 28 dias, entre os que têm ao menos 7 dias de histórico. O alvo nunca passa dos dias que ainda restam na semana.
 - Alvo para um hábito diário: os dias cumpridos na semana anterior mais 1, entre 2 e 7. Para um semanal: as sessões da semana anterior mais 1, até a meta.
 - Sem histórico: 3 hábitos diários de menor esforço, em 3 dias, ou nos dias que restam na semana.
 - Desafio não cumprido some sem mensagem negativa.
@@ -193,9 +194,17 @@ Criar, editar, reordenar, pausar e arquivar hábitos; percentual da meta; backup
 
 ## 8. Identidade visual
 
-- As telas estão sendo criadas no Stitch e ficarão em `design/`. São referência de cor, tipografia, forma e disposição; as regras deste documento prevalecem.
-- Cores, fontes e espaços ficam em variáveis CSS, para que dados, regras e testes avancem antes de a arte chegar.
-- O mascote é original, redesenhado em SVG no código, com estados: neutro, feliz, comemorando, descansando (pausa) e acolhendo (volta). Nunca triste ou decepcionado.
+- O app se chama **Vagalume** e o mascote é **Lumi**, um vagalume. Telas e tokens vieram do Stitch e ficam em `design/`, fora do git. Valem para cor, tipografia, forma e disposição; as regras deste documento prevalecem.
+- Diferenças em relação às telas do Stitch:
+  - Trilha: os cartões do caminho são marcos de 7 passos, não níveis. O nível aparece no topo.
+  - Desafios: 20 XP cada, com os alvos da seção 5.
+  - Calendário: começa na segunda e usa os cinco estados da seção 6.
+  - Backup: não se chama "automático", porque não é.
+  - Lembretes: uma lista e "Gerar arquivo", sem chaves de ligar, que sugeririam push.
+  - Aparência: ganha a opção "Automático".
+  - Ícone de cada hábito: definido pelo tipo.
+- Fontes: Hubot Sans, Commissioner e Reddit Mono, servidas pelo próprio app.
+- O mascote é redesenhado em SVG no código, com estados: neutro, feliz, comemorando, descansando (pausa) e acolhendo (volta). Nunca triste ou decepcionado.
 - Alvos de toque de 44 px ou mais, áreas seguras, claro e escuro, contraste AA, VoiceOver com rótulos. Animações de até 1 segundo, trocadas por estado estático com `prefers-reduced-motion`.
 
 ## 9. Riscos

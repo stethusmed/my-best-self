@@ -23,6 +23,18 @@ App publicado: https://stethusmed.github.io/my-best-self/
 
 O app não envia notificações. Em **Ajustes > Lembretes**, gere o arquivo `.ics` e abra no Calendário. Para mudar os horários, apague os eventos antigos antes de adicionar os novos.
 
+## Widget (Scriptable)
+
+1. Instale o **Scriptable** pela App Store (grátis).
+2. No Safari, abra https://stethusmed.github.io/my-best-self/MyBestSelf.js, segure sobre o texto, toque em **Selecionar Tudo** e em **Copiar**.
+3. No Scriptable, toque em **+**, cole e dê ao script o nome exato `MyBestSelf`.
+4. No My best self, em **Hoje**, toque em **Atualizar widget** e aceite abrir o Scriptable. A prévia do widget aparece.
+5. Na Tela de Início, adicione o widget **médio** do Scriptable. Segure sobre ele, toque em **Editar Widget** e, em **Script**, escolha `MyBestSelf`.
+
+O widget só sabe o que o último toque em **Atualizar widget** enviou, e o iOS decide quando redesenhá-lo. Em outro dia, ele volta ao estado de espera e só mantém a ofensiva se a última atualização foi ontem, com a meta batida.
+
+O script fica em `public/MyBestSelf.js`. Para mudar o broto, edite os SVGs de `widget/` e rode `node scripts/widget.mjs`, que exporta os PNGs e os embute no script (se pedir o navegador, rode antes `npx playwright install chromium --only-shell`).
+
 ## Publicar
 
 O repositório precisa ser público para usar o GitHub Pages gratuito.

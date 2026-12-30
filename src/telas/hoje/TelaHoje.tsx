@@ -11,6 +11,7 @@ import { ativosEm, primeiroUso, resultadoNoDia } from '../../regras/habitos'
 import type { Jogo } from '../../regras/jogo'
 import { situacaoSemanal } from '../../regras/semanais'
 import { diasSemRegistro } from '../../regras/volta'
+import { linkWidget } from '../../regras/widget'
 import type { Base, Dia, Habito, Periodo } from '../../tipos'
 import { Barra } from '../../ui/Barra'
 import { Botao } from '../../ui/Botao'
@@ -140,6 +141,7 @@ export function TelaHoje() {
             {xp > 0 && <span className="pilula pilula-xp">+{xp} XP hoje</span>}
           </div>
           <Barra valor={cumpridos} maximo={necessarios} rotulo="Meta do dia" cor="verde" />
+          <a className="botao botao-suave" href={linkWidget(jogo)}>Atualizar widget</a>
         </Cartao>
       )}
       <TimerAtivo base={base} />

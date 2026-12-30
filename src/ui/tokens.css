@@ -67,7 +67,7 @@
   --grafico-2: #D9702A;
   }
 }
-:root[data-tema='escuro'] {
+:root[data-tema='escuro'], .noite {
   color-scheme: dark;
   --fundo: #15132B;
   --texto: #F3EFFB;

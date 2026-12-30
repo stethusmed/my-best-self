@@ -217,3 +217,41 @@ th { color: var(--texto-suave); font-weight: 600; }
   .calendario { margin-inline: -16px; padding-inline: 4px; border-inline: 0; border-radius: 0; }
   .mes { column-gap: 0; }
 }
+
+/* Celebração do dia */
+.barra-amarelo { background: var(--amarelo); }
+.celebracao { border: 0; padding: 0; margin: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; background: var(--fundo); color: var(--texto); overscroll-behavior: contain; animation: surgir var(--entrada); }
+.celebracao-corpo { max-width: 560px; min-height: 100%; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; gap: 12px; }
+.celebracao .centro { gap: 8px; margin-bottom: 4px; }
+.celebracao h1 { outline: none; font-size: 28px; line-height: 34px; }
+.celebracao .cartao { border-radius: 20px; padding: 16px; }
+.celebracao .barra { height: 12px; }
+.celebracao .barra span { animation: encher 1200ms cubic-bezier(0.2, 0, 0, 1); }
+.celebracao-xp { font: 700 28px/34px var(--titulo); font-stretch: 112%; font-variant-numeric: tabular-nums; color: var(--amarelo); }
+.celebracao-nivel { min-height: 32px; padding-inline: 12px; background: var(--amarelo); color: #1F1B3A; }
+.celebracao-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.celebracao-dupla p { font-weight: 600; }
+.celebracao-fogo { background: var(--laranja); color: #1F1B3A; }
+.celebracao-feitos { background: var(--verde); color: #1F1B3A; }
+.celebracao-laranja { color: var(--laranja); }
+.celebracao-verde { color: var(--verde); }
+.celebracao-semana { display: grid; grid-template-columns: repeat(7, 1fr); column-gap: 2px; }
+.celebracao-semana li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.celebracao-dia { width: 100%; max-width: 36px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
+.celebracao-dia i { width: 6px; height: 6px; border-radius: 50%; background: var(--contorno); }
+.celebracao-dia.casa-vazio { border: 1px solid var(--borda); }
+.celebracao-dia.casa-meta { background: var(--verde); color: #1F1B3A; }
+.celebracao-hoje { background: var(--amarelo); color: #1F1B3A; border: 2px solid #FFF9F0; }
+.celebracao footer { margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; align-items: center; }
+.celebracao footer .botao { width: 100%; min-height: 52px; border-radius: 99px; }
+.celebracao footer a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; font-size: 14px; color: var(--texto-suave); text-decoration: none; }
+/* O aviso com "Desfazer" fica no alto, para não cobrir os botões. */
+.celebracao .aviso-area { inset: calc(env(safe-area-inset-top) + 8px) 0 auto; }
+.broto { display: block; align-self: center; flex: none; max-width: 100%; }
+.broto-planta { transform-origin: 120px 120px; animation: crescer 900ms cubic-bezier(0.2, 0, 0, 1) 150ms backwards; }
+.broto-folha { transform-origin: 120px 106px; animation: crescer 600ms cubic-bezier(0.2, 0, 0, 1) 650ms backwards; }
+.broto-festa { transform-origin: 120px 90px; animation: abrir 500ms cubic-bezier(0.2, 0, 0, 1) 1000ms backwards; }
+@keyframes surgir { from { opacity: 0; } }
+@keyframes encher { from { transform: scaleX(0); } }
+@keyframes crescer { from { transform: scale(0); } 70% { transform: scale(1.06); } }
+@keyframes abrir { from { transform: scale(0.6); opacity: 0; } }

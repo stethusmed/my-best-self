@@ -115,7 +115,8 @@ export function TelaHoje() {
     {folha === 'ontem' && <EditarDia dia={ontem.dia} base={base} aoFechar={() => setFolha(null)} />}
   </>
 
-  if (jogo.hoje.ehDiaDeVolta && !jaVoltou.current.sim && verTodosEm !== hoje) {
+  // Com a meta batida, a celebração do dia já festeja a volta.
+  if (jogo.hoje.ehDiaDeVolta && jogo.hoje.situacao !== 'meta' && !jaVoltou.current.sim && verTodosEm !== hoje) {
     const semHoje = !base.registros.some((r) => r.data === hoje)
     if (semHoje && recebidoEm !== hoje && diasSemRegistro(base, hoje) >= 3)
       return <BoasVindas ultimaChance={jogo.pausa ? jogo.ofensiva : undefined} aoSeguir={() => setRecebidoEm(hoje)} />

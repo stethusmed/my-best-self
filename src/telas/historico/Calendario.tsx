@@ -7,13 +7,13 @@ import { Cartao } from '../../ui/Cartao'
 import { Icone, type NomeIcone } from '../../ui/Icone'
 import { EditarDia } from '../hoje/EditarDia'
 
-type EstadoDia = 'meta' | 'volta' | 'protegido' | 'parcial' | 'vazio'
-const ESTADOS: Record<EstadoDia, { nome: string; icone?: NomeIcone }> = {
+export type EstadoDia = 'meta' | 'volta' | 'protegido' | 'parcial' | 'vazio'
+export const ESTADOS: Record<EstadoDia, { nome: string; icone?: NomeIcone }> = {
   meta: { nome: 'meta batida', icone: 'check' }, volta: { nome: 'dia de volta', icone: 'favorite' },
   protegido: { nome: 'protegido', icone: 'shield' }, parcial: { nome: 'parcial', icone: 'schedule' }, vazio: { nome: 'sem registro' },
 }
 
-function estadoDe(d: ResumoDia): EstadoDia {
+export function estadoDe(d: ResumoDia): EstadoDia {
   if (d.situacao === 'meta' || d.situacao === 'volta' || d.situacao === 'protegido') return d.situacao
   return d.xp > 0 ? 'parcial' : 'vazio'
 }

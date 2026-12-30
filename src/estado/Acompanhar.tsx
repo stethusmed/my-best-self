@@ -1,14 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { db } from '../dados/banco'
+import { db, gravarConfig, lerConfig } from '../dados/banco'
 import { CONQUISTAS, conquistasNovas } from '../regras/conquistas'
 import { inicioSemana } from '../regras/datas'
 import { gerarDesafios } from '../regras/desafios'
 import type { Jogo } from '../regras/jogo'
+import { Celebracao } from '../telas/hoje/Celebracao'
 import type { Base, Dia } from '../tipos'
 import { Comemoracao, type ItemComemoracao } from '../ui/Comemoracao'
 import { usarHoje } from './usarHoje'
 import { usarJogo } from './usarJogo'
+
+const SEM_ITENS: ItemComemoracao[] = []
 
 async function criarDesafios(base: Base, hoje: Dia) {
   const semana = inicioSemana(hoje)
@@ -42,6 +45,7 @@ export function Acompanhar() {
   const outros = useLiveQuery(async () => `${await db.revisoes.count()}-${await db.focos.count()}-${await db.livros.filter((l) => l.estado === 'lido').count()}`)
   const anterior = useRef<Jogo>(undefined)
   const [itens, setItens] = useState<ItemComemoracao[]>([])
+  const [celebrando, setCelebrando] = useState<{ dia: Dia; segunda: boolean } | null>(null)
   const fechar = useCallback(() => setItens([]), [])
 
   useEffect(() => {
@@ -51,8 +55,14 @@ export function Acompanhar() {
     anterior.current = jogo
     ;(async () => {
       const novos: ItemComemoracao[] = []
-      if (antes?.hoje.dia === hoje && antes.hoje.situacao !== 'meta' && jogo.hoje.situacao === 'meta')
-        novos.push({ titulo: 'Meta do dia batida', texto: `Ofensiva de ${jogo.ofensiva} ${jogo.ofensiva === 1 ? 'dia' : 'dias'}` })
+      if (jogo.hoje.situacao === 'meta') {
+        const jaMeta = (await lerConfig<Dia>('celebradoEm')) === hoje
+        const faltaJardim = jogo.hoje.cumpridos === jogo.hoje.total && (await lerConfig<Dia>('jardimEm')) !== hoje
+        if (!jaMeta) await gravarConfig('celebradoEm', hoje)
+        if (faltaJardim) await gravarConfig('jardimEm', hoje)
+        // Se a tela ainda está aberta, ela só se atualiza.
+        if (!jaMeta || faltaJardim) setCelebrando((c) => (c?.dia === hoje ? c : { dia: hoje, segunda: jaMeta }))
+      }
       if (antes && jogo.nivel > antes.nivel) novos.push({ titulo: `Você chegou ao nível ${jogo.nivel}`, texto: 'Um passo de cada vez' })
       await criarDesafios(base, hoje)
       for (const id of await gravarConquistas(jogo, base, hoje)) {
@@ -63,5 +73,11 @@ export function Acompanhar() {
     })().catch(() => { /* Sem comemoração agora; a próxima mudança tenta de novo. */ })
   }, [dados, outros, hoje])
 
-  return <Comemoracao itens={itens} aoFechar={fechar} />
+  // Se o registro for desfeito ou o dia virar, a tela sai sozinha.
+  const celebracao = celebrando?.dia === hoje && dados?.jogo.hoje.situacao === 'meta'
+  return <>
+    {celebracao && <Celebracao jogo={dados.jogo} segunda={celebrando.segunda} aoFechar={() => setCelebrando(null)} />}
+    {/* As conquistas esperam a tela cheia fechar, senão sumiriam atrás dela. */}
+    <Comemoracao itens={celebracao ? SEM_ITENS : itens} aoFechar={fechar} />
+  </>
 }

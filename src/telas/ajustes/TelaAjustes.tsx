@@ -19,6 +19,7 @@ import { ListaHabitos } from './ListaHabitos'
 import { SecaoAparencia } from './SecaoAparencia'
 import { SecaoBackup } from './SecaoBackup'
 import { SecaoLembretes } from './SecaoLembretes'
+import { SecaoWidget } from './SecaoWidget'
 
 const PERCENTUAIS = Array.from({ length: 19 }, (_, i) => 10 + i * 5)
 
@@ -71,6 +72,7 @@ export function TelaAjustes() {
       {detalhe === 'backup' && <SecaoBackup />}
       <SecaoHabitos />
       <SecaoLembretes />
+      <SecaoWidget />
       {detalhe !== 'backup' && <SecaoBackup />}
       <SecaoAparencia />
     </main>

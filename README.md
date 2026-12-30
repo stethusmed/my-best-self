@@ -26,7 +26,7 @@ O app não envia notificações. Em **Ajustes > Lembretes**, gere o arquivo `.ic
 ## Widget (Scriptable)
 
 1. Instale o **Scriptable** pela App Store (grátis).
-2. No Safari, abra https://stethusmed.github.io/my-best-self/MyBestSelf.js, segure sobre o texto, toque em **Selecionar Tudo** e em **Copiar**.
+2. No My best self, em **Ajustes > Widget**, toque em **Mostrar script do widget** e em **Copiar script**.
 3. No Scriptable, toque em **+**, cole e dê ao script o nome exato `MyBestSelf`.
 4. No My best self, em **Hoje**, toque em **Atualizar widget** e aceite abrir o Scriptable. A prévia do widget aparece.
 5. Na Tela de Início, adicione o widget **médio** do Scriptable. Segure sobre ele, toque em **Editar Widget** e, em **Script**, escolha `MyBestSelf`.

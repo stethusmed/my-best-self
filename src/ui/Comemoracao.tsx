@@ -20,7 +20,7 @@ export function Comemoracao({ itens, aoFechar }: { itens: ItemComemoracao[]; aoF
           <Lumi humor="comemorando" tamanho={64} />
           <ul className="cresce pilha">
             {itens.slice(0, 3).map((x) => <li key={x.titulo}><strong>{x.titulo}</strong><br /><span className="pequeno">{x.texto}</span></li>)}
-            {itens.length > 3 && <li className="pequeno">e mais {itens.length - 3}, na Trilha</li>}
+            {itens.length > 3 && <li className="pequeno">e mais {itens.length - 3}, em Conquistas</li>}
           </ul>
           <button type="button" className="botao-icone" aria-label="Fechar comemoração" onClick={aoFechar}><Icone nome="close" /></button>
         </div>

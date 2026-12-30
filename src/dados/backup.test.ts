@@ -1,5 +1,6 @@
+import { AVATAR_PADRAO, avatarValido } from '../regras/avatar'
 import { montarBackup, restaurarBackup, validarBackup, type Backup } from './backup'
-import { db } from './banco'
+import { db, lerConfig } from './banco'
 import { criarHabito, registrarSono, somar } from './operacoes'
 
 const HOJE = '2026-12-27'
@@ -62,6 +63,57 @@ it('uma falha no meio mantém o que existia', async () => {
   expect(await db.copiaSeguranca.count()).toBe(0)
 })
 
+describe('perfil no backup', () => {
+  const AVATAR = { ...AVATAR_PADRAO, cabelo: 'black', pele: 'ebano' }
+  const criarPerfil = () => db.config.bulkPut([{ chave: 'avatar', valor: AVATAR }, { chave: 'nome', valor: 'Alguém' }, { chave: 'vinculos', valor: { agua: ['x'] } }])
+  const chaves = async () => (await db.config.toCollection().primaryKeys()).filter((c) => c !== 'inicio').sort()
+  /** Como o app gravava antes do perfil existir. */
+  const antigo = async () => JSON.stringify({ ...JSON.parse(await montarBackup(AGORA)), esquema: 1 })
+  const TUDO = ['avatar', 'nome', 'vinculos']
+
+  it('novo com avatar: volta igual em um aparelho vazio e troca o que havia', async () => {
+    await encher(); await criarPerfil()
+    const b = lido(await montarBackup(AGORA)).backup
+    expect(b.esquema).toBe(2)
+    await db.delete(); await db.open()
+    await restaurarBackup(b)
+    expect(avatarValido(await lerConfig('avatar'))).toEqual(AVATAR)
+    expect(await lerConfig('nome')).toBe('Alguém')
+    await db.config.put({ chave: 'avatar', valor: AVATAR_PADRAO })
+    await restaurarBackup(b)
+    expect(await lerConfig('avatar')).toEqual(AVATAR)
+  })
+  it('novo sem avatar: restaura exatamente o arquivo, e a cópia desfaz', async () => {
+    await encher()
+    const b = lido(await montarBackup(AGORA)).backup
+    await criarPerfil()
+    await restaurarBackup(b)
+    expect(await chaves()).toEqual([])
+    await restaurarBackup(lido((await db.copiaSeguranca.get('ultima'))!.texto).backup)
+    expect(await lerConfig('avatar')).toEqual(AVATAR)
+  })
+  it('antigo, com avatar no aparelho: traz os registros e mantém o perfil', async () => {
+    await encher()
+    const b = lido(await antigo()).backup
+    await db.delete(); await db.open()
+    await criarPerfil()
+    await restaurarBackup(b)
+    expect(await db.registros.count()).toBe(2)
+    expect(await lerConfig('inicio')).toBe(true)
+    expect(await chaves()).toEqual(TUDO)
+    expect(await lerConfig('avatar')).toEqual(AVATAR)
+  })
+  it('antigo, sem avatar no aparelho: traz tudo e não inventa perfil', async () => {
+    await encher()
+    const b = lido(await antigo()).backup
+    await db.delete(); await db.open()
+    await restaurarBackup(b)
+    expect(await db.registros.count()).toBe(2)
+    expect(await db.conquistas.toArray()).toEqual([{ id: 'primeiro-registro', dia: HOJE }])
+    expect(await chaves()).toEqual([])
+  })
+})
+
 describe('recusa arquivos estragados', () => {
   type Dados = Record<string, Record<string, unknown>[]>
   const com = (mudar: (b: { app: string; esquema: number; dados: Dados }) => void) => async () => {
@@ -74,7 +126,7 @@ describe('recusa arquivos estragados', () => {
     ['texto solto', async () => 'oi', 'não é um backup'],
     ['nulo', async () => 'null', 'não é um backup'],
     ['outro app', com((b) => { b.app = 'outro' }), 'não é um backup'],
-    ['versão mais nova', com((b) => { b.esquema = 2 }), 'Este backup foi feito por uma versão mais nova do app.'],
+    ['versão mais nova', com((b) => { b.esquema = 3 }), 'Este backup foi feito por uma versão mais nova do app.'],
     ['tabela ausente', com((b) => { delete b.dados.diario }), 'diario'],
     ['registro sem hábito', com((b) => { b.dados.registros[0].habitoId = 'sumiu' }), 'registros'],
     ['data impossível', com((b) => { b.dados.registros[0].data = '2026-02-30' }), 'registros'],

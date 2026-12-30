@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { db, gravarConfig, lerConfig } from '../dados/banco'
-import { CONQUISTAS, conquistasNovas } from '../regras/conquistas'
+import { conquistasNovas, descrever, vinculosValidos } from '../regras/conquistas'
 import { inicioSemana } from '../regras/datas'
 import { gerarDesafios } from '../regras/desafios'
 import type { Jogo } from '../regras/jogo'
@@ -24,12 +24,12 @@ async function criarDesafios(base: Base, hoje: Dia) {
 
 /** Grava as conquistas novas e devolve só as que esta chamada gravou. */
 function gravarConquistas(jogo: Jogo, base: Base, hoje: Dia): Promise<string[]> {
-  return db.transaction('rw', db.conquistas, db.revisoes, db.focos, db.livros, async () => {
+  return db.transaction('rw', [db.conquistas, db.revisoes, db.focos, db.livros, db.config], async () => {
     const ganhas = (await db.conquistas.toArray()).map((c) => c.id)
     const focoLivre = (await db.focos.toArray()).reduce((s, f) => s + f.minutos, 0)
     const focoHabitos = base.registros.reduce((s, r) => s + (r.origem === 'timer' ? r.valor : 0), 0)
     const novas = conquistasNovas({
-      jogo, base, hoje, ganhas, minutosFoco: focoLivre + focoHabitos,
+      jogo, base, hoje, ganhas, vinculos: vinculosValidos(await lerConfig('vinculos')), minutosFoco: focoLivre + focoHabitos,
       revisoes: await db.revisoes.count(), livrosLidos: await db.livros.filter((l) => l.estado === 'lido').count(),
     })
     await db.conquistas.bulkAdd(novas.map((id) => ({ id, dia: hoje })))
@@ -41,8 +41,8 @@ function gravarConquistas(jogo: Jogo, base: Base, hoje: Dia): Promise<string[]> 
 export function Acompanhar() {
   const hoje = usarHoje()
   const dados = usarJogo(hoje)
-  // Revisões, focos e livros não fazem parte da base, mas também rendem conquistas.
-  const outros = useLiveQuery(async () => `${await db.revisoes.count()}-${await db.focos.count()}-${await db.livros.filter((l) => l.estado === 'lido').count()}`)
+  // Revisões, focos, livros e vínculos não fazem parte da base, mas também rendem conquistas.
+  const outros = useLiveQuery(async () => `${await db.revisoes.count()}-${await db.focos.count()}-${await db.livros.filter((l) => l.estado === 'lido').count()}-${JSON.stringify(await lerConfig('vinculos'))}`)
   const anterior = useRef<Jogo>(undefined)
   const [itens, setItens] = useState<ItemComemoracao[]>([])
   const [celebrando, setCelebrando] = useState<{ dia: Dia; segunda: boolean } | null>(null)
@@ -66,8 +66,7 @@ export function Acompanhar() {
       if (antes && jogo.nivel > antes.nivel) novos.push({ titulo: `Você chegou ao nível ${jogo.nivel}`, texto: 'Um passo de cada vez' })
       await criarDesafios(base, hoje)
       for (const id of await gravarConquistas(jogo, base, hoje)) {
-        const c = CONQUISTAS.find((x) => x.id === id)!
-        novos.push({ titulo: c.nome, texto: c.descricao })
+        novos.push(descrever(id))
       }
       if (novos.length) setItens((x) => [...x.filter((a) => !novos.some((b) => b.titulo === a.titulo)), ...novos])
     })().catch(() => { /* Sem comemoração agora; a próxima mudança tenta de novo. */ })

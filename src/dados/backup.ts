@@ -2,7 +2,7 @@ import { diaValido } from '../regras/datas'
 import type { Dia } from '../tipos'
 import { db } from './banco'
 
-export interface Backup { app: 'my-best-self'; esquema: 1; exportadoEm: string; dados: Record<string, unknown[]> }
+export interface Backup { app: 'my-best-self'; esquema: 1 | 2; exportadoEm: string; dados: Record<string, unknown[]> }
 export interface ResumoBackup { habitos: number; registros: number; de?: Dia; ate?: Dia }
 type Validacao = { ok: true; backup: Backup; resumo: ResumoBackup } | { ok: false; erro: string }
 
@@ -59,8 +59,8 @@ export function validarBackup(conteudo: string): Validacao {
   let b: unknown
   try { b = JSON.parse(conteudo) } catch { return naoE }
   if (!objeto(b) || b.app !== 'my-best-self' || !objeto(b.dados) || typeof b.esquema !== 'number') return naoE
-  if (b.esquema > 1) return { ok: false, erro: 'Este backup foi feito por uma versão mais nova do app.' }
-  if (b.esquema !== 1) return naoE
+  if (b.esquema > 2) return { ok: false, erro: 'Este backup foi feito por uma versão mais nova do app.' }
+  if (b.esquema !== 1 && b.esquema !== 2) return naoE
 
   const dados = b.dados as Record<string, Linha[]>
   const estragado = (tabela: string): Validacao => ({ ok: false, erro: `O backup está incompleto ou danificado (parte: ${tabela}). Nada foi alterado.` })
@@ -83,17 +83,22 @@ export async function montarBackup(agora: Date): Promise<string> {
   await db.transaction('r', tabelas(), async () => {
     for (const t of tabelas()) dados[t.name] = await t.toArray()
   })
-  return JSON.stringify({ app: 'my-best-self', esquema: 1, exportadoEm: agora.toISOString(), dados } satisfies Backup)
+  return JSON.stringify({ app: 'my-best-self', esquema: 2, exportadoEm: agora.toISOString(), dados } satisfies Backup)
 }
+
+/** O que o esquema 1 ainda não conhecia: restaurar um arquivo antigo não pode apagar. */
+const NOVAS_NO_2 = ['avatar', 'nome', 'vinculos']
 
 /** Troca tudo de uma vez. Se algo falhar, o banco fica como estava. */
 export async function restaurarBackup(b: Backup): Promise<void> {
   const texto = await montarBackup(new Date())
   await db.transaction('rw', [...tabelas(), db.copiaSeguranca], async () => {
+    const manter = b.esquema === 1 ? (await db.config.bulkGet(NOVAS_NO_2)).filter((c) => c !== undefined) : []
     for (const t of tabelas()) {
       await t.clear()
       await t.bulkAdd(b.dados[t.name])
     }
+    await db.config.bulkPut(manter)
     await db.copiaSeguranca.put({ id: 'ultima', texto, feitaEm: Date.now() })
   })
 }

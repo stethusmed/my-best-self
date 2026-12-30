@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Icone, type NomeIcone } from './Icone'
 
-export type Aba = 'hoje' | 'trilha' | 'historico' | 'ferramentas' | 'ajustes'
+export type Aba = 'hoje' | 'trilha' | 'historico' | 'ferramentas' | 'ajustes' | 'perfil'
 
 const ABAS: [Aba, string, NomeIcone][] = [
   ['hoje', 'Hoje', 'today'], ['trilha', 'Trilha', 'route'], ['historico', 'Histórico', 'calendar_month'],
@@ -17,7 +17,7 @@ export function useRota(): [Aba, string | undefined] {
     return () => removeEventListener('hashchange', ouvir)
   }, [])
   const [aba, detalhe] = hash.slice(1).split('/')
-  return [ABAS.find(([a]) => a === aba)?.[0] ?? 'hoje', detalhe]
+  return [aba === 'perfil' ? aba : ABAS.find(([a]) => a === aba)?.[0] ?? 'hoje', detalhe]
 }
 
 export function Navegacao({ atual }: { atual: Aba }) {

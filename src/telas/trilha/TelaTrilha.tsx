@@ -2,7 +2,6 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../dados/banco'
 import { usarHoje } from '../../estado/usarHoje'
 import { usarJogo } from '../../estado/usarJogo'
-import { CONQUISTAS } from '../../regras/conquistas'
 import { inicioSemana, paraData } from '../../regras/datas'
 import { progressoDesafio, XP_DESAFIO } from '../../regras/jogo'
 import { marcos, PASSOS_POR_MARCO, type Marco } from '../../regras/trilha'
@@ -10,6 +9,7 @@ import { Barra } from '../../ui/Barra'
 import { Cabecalho } from '../../ui/Cabecalho'
 import { Cartao } from '../../ui/Cartao'
 import { Icone } from '../../ui/Icone'
+import { plural } from '../abertura/PreviaHabitos'
 
 const curta = (dia: string) => paraData(dia).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })
 
@@ -42,15 +42,13 @@ function CartaoMarco({ m }: { m: Marco }) {
 export function TelaTrilha() {
   const hoje = usarHoje()
   const dados = usarJogo(hoje)
-  const ganhas = useLiveQuery(() => db.conquistas.toArray())
-  if (!dados || !ganhas) return <main aria-busy="true" />
+  const ganhas = useLiveQuery(() => db.conquistas.count())
+  if (!dados || ganhas === undefined) return <main aria-busy="true" />
   const { base, jogo } = dados
   const nome = (id: string) => base.habitos.find((h) => h.id === id)?.nome ?? 'Hábito'
   const semana = base.desafios.filter((d) => d.semana === inicioSemana(hoje))
   const todos = marcos(jogo).reverse()
   const [recentes, antigos] = [todos.slice(0, 5), todos.slice(5)]
-  const dias = new Map(ganhas.map((c) => [c.id, c.dia]))
-  const conquistas = [...CONQUISTAS].sort((a, b) => Number(dias.has(b.id)) - Number(dias.has(a.id)))
 
   return (
     <main>
@@ -88,18 +86,10 @@ export function TelaTrilha() {
         {antigos.length > 0 && <details><summary>Ver o começo do caminho</summary><ol className="caminho">{antigos.map((m) => <CartaoMarco key={m.nome} m={m} />)}</ol></details>}
       </section>
 
-      <section className="bloco">
-        <div className="linha entre"><h2>Conquistas</h2><span className="mono">{dias.size} de {CONQUISTAS.length}</span></div>
-        <ul className="conquistas">
-          {conquistas.map((c) => (
-            <li key={c.id} className={dias.has(c.id) ? 'ganha' : ''}>
-              <span className="medalha"><Icone nome={dias.has(c.id) ? c.icone : 'lock'} /></span>
-              <strong>{c.nome}</strong>
-              <span>{dias.has(c.id) ? curta(dias.get(c.id)!) : c.descricao}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <a className="cartao linha item-link" href="#perfil/conquistas">
+        <Icone nome="trophy" /><span className="cresce"><strong>Conquistas</strong><span className="pequeno suave">{plural(ganhas, 'marca ganha', 'marcas ganhas')}</span></span>
+        <Icone nome="chevron_right" />
+      </a>
     </main>
   )
 }

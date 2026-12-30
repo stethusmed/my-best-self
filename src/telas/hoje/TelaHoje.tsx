@@ -132,7 +132,7 @@ export function TelaHoje() {
 
   return (
     <main>
-      <Cabecalho titulo="Hoje" detalhe={`Nível ${jogo.nivel} · ${jogo.xpTotal.toLocaleString('pt-BR')} XP`} lumi={humor(jogo)} lado={<Ofensiva jogo={jogo} />} />
+      <Cabecalho titulo="Hoje" detalhe={`Nível ${jogo.nivel} · ${jogo.xpTotal.toLocaleString('pt-BR')} XP`} lumi={humor(jogo)} lado={<Ofensiva jogo={jogo} />} perfil />
       {total > 0 && (
         <Cartao className="pilha">
           <div className="linha entre">

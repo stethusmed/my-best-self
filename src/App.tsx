@@ -9,13 +9,14 @@ import { TelaAjustes } from './telas/ajustes/TelaAjustes'
 import { TelaFerramentas } from './telas/ferramentas/TelaFerramentas'
 import { TelaHistorico } from './telas/historico/TelaHistorico'
 import { TelaHoje } from './telas/hoje/TelaHoje'
+import { TelaPerfil } from './telas/perfil/TelaPerfil'
 import { TelaTrilha } from './telas/trilha/TelaTrilha'
 import { ProvedorAviso } from './ui/Aviso'
 import { AvisoAtualizacao } from './ui/AvisoAtualizacao'
 import { Navegacao, useRota } from './ui/Navegacao'
 
 function Telas() {
-  const [aba] = useRota()
+  const [aba, detalhe] = useRota()
   const estado = useLiveQuery(async () => ({
     habitos: await db.habitos.count(), comecou: await lerConfig<boolean>('comecou'), mesmoAssim: await lerConfig<boolean>('usarMesmoAssim'),
   }))
@@ -28,8 +29,10 @@ function Telas() {
     {aba === 'historico' && <TelaHistorico />}
     {aba === 'ferramentas' && <TelaFerramentas />}
     {aba === 'ajustes' && <TelaAjustes />}
+    {aba === 'perfil' && <TelaPerfil />}
     <Acompanhar />
-    <Navegacao atual={aba} />
+    {/* O editor ocupa a tela toda, para não sair dele sem querer. */}
+    {!(aba === 'perfil' && detalhe === 'avatar') && <Navegacao atual={aba} />}
   </>
 }
 
